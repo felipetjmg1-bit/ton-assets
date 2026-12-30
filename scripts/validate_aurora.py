@@ -11,7 +11,7 @@ from typing import Any
 import yaml
 
 DEFAULT_FILE = Path(__file__).resolve().parents[1] / "jettons" / "Aurora.yaml"
-RAW_TON_ADDRESS = re.compile(r"^-?\\d+:[0-9a-fA-F]{64}$")
+RAW_TON_ADDRESS = re.compile(r"^-?\d+:[0-9a-fA-F]{64}$")
 EXPECTED = {
     "address": "0:e5bac0f8f3e2311a85832c1b0b144b355da314aaa2065ba8521eb6dd8033c3af",
     "name": "AURORA I.D",
