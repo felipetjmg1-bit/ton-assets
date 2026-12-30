@@ -1,17 +1,19 @@
 import logging
+from dataclasses import dataclass
 from typing import Any, List
 
 import requests
 import yaml
-from pydantic import BaseModel
 
 
-class Asset(BaseModel):
+@dataclass
+class Asset:
     name: str
     address: str
     symbol: str
 
 
+@dataclass
 class MegatonAsset(Asset):
     type: int
     isVisible: int
