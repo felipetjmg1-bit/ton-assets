@@ -1,16 +1,28 @@
 # AURORA I.D — parâmetros econômicos declarados
 
-## Parâmetros definidos pelo responsável pelo projeto
+## Identidade registrada do Jetton Master
+
+| Campo | Valor |
+|---|---|
+| Rede pretendida | TON |
+| Nome | AURORA I.D |
+| Símbolo | AUR I.D |
+| Jetton Master (endereço raw registrado) | `0:e5bac0f8f3e2311a85832c1b0b144b355da314aaa2065ba8521eb6dd8033c3af` |
+| Arquivo de origem no catálogo | `jettons/Aurora.yaml` |
+| Decimais declarados | 9 |
+
+O endereço acima é o registro canônico atualmente presente na branch principal do repositório, também refletido em `jettons.json`. O histórico da PR #1 registra a correção do endereço e dos metadados. Uma branch histórica chamada `add-aurid` contém outro endereço e outro nome/símbolo; ela não deve ser usada como identidade da AURORA I.D.
+
+**Limite da evidência:** o registro GitHub prova o que o catálogo declara, não prova por si só que o contrato está ativo na TON Mainnet ou que seu estado on-chain corresponde ao catálogo. A consulta independente aos exploradores/API da rede não foi concluída nesta auditoria.
+
+## Parâmetros econômicos definidos pelo responsável pelo projeto
 
 | Parâmetro | Definição |
 |---|---|
-| Nome | AURORA I.D |
-| Símbolo | AUR I.D |
-| Rede pretendida | TON |
 | Supply máximo pretendido | 100.000.000 AUR I.D |
 | Precisão | 9 casas decimais |
 
-Esses parâmetros registram a intenção econômica do projeto. O arquivo `jettons/Aurora.yaml` contém apenas metadados de catálogo e endereço informado. Ele **não implementa nem prova** limite de emissão, supply já emitido, distribuição, bloqueio de mint ou saldo.
+Esses parâmetros registram a intenção econômica do projeto. O arquivo `jettons/Aurora.yaml` contém metadados de catálogo e endereço informado. Ele **não implementa nem prova** limite de emissão, supply já emitido, distribuição, bloqueio de mint ou saldo.
 
 ## Unidade mínima
 
@@ -18,7 +30,7 @@ Com 9 casas decimais, uma unidade inteira corresponde a 1.000.000.000 unidades-b
 
 ## Evidências exigidas antes de qualquer comercialização
 
-1. Endereço Master confirmado na TON Mainnet e código/estado obtidos de fonte independente.
+1. Endereço Master confirmado por duas fontes independentes na TON Mainnet e estado consultado.
 2. Supply total on-chain e saldo de cada carteira de tesouraria reconciliados.
 3. Código-fonte do contrato identificado pelo mesmo hash/código do contrato implantado.
 4. Prova técnica de que mint adicional é impossível após a emissão autorizada, ou descrição transparente de qualquer autoridade remanescente.
