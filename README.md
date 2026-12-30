@@ -87,6 +87,9 @@ Consulte o [baseline de engenharia](docs/ENGINEERING_BASELINE.md) para maturidad
 ## Governança e manutenção
 
 - [Baseline de engenharia](docs/ENGINEERING_BASELINE.md)
+- [Tokenomics AURORA I.D](docs/AURORA_TOKENOMICS.md)
+- [Checklist de prontidão para lançamento](docs/AURORA_LAUNCH_READINESS.md)
+- [Plano inicial de receita](docs/AURORA_REVENUE_PLAN.md)
 - [Como contribuir](CONTRIBUTING.md)
 - [Política de segurança](SECURITY.md)
 - [Histórico de alterações](CHANGELOG.md)

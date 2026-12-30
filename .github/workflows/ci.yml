@@ -22,15 +22,28 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
+      - name: Set up supported Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Validate repository documentation
         shell: bash
         run: |
           set -euo pipefail
           test -s README.md
           test -s docs/ENGINEERING_BASELINE.md
+          test -s docs/AURORA_TOKENOMICS.md
+          test -s docs/AURORA_LAUNCH_READINESS.md
           python - <<'PY'
           from pathlib import Path
-          files = [Path("README.md"), Path("docs/ENGINEERING_BASELINE.md")]
+          files = [
+              Path("README.md"),
+              Path("docs/ENGINEERING_BASELINE.md"),
+              Path("docs/AURORA_TOKENOMICS.md"),
+              Path("docs/AURORA_LAUNCH_READINESS.md"),
+              Path("docs/AURORA_REVENUE_PLAN.md"),
+          ]
           for path in files:
               text = path.read_text(encoding="utf-8")
               if not text.strip():
@@ -48,13 +61,10 @@ jobs:
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
           if [ -f pyproject.toml ] || [ -f setup.py ]; then python -m pip install -e .; fi
-          python -m compileall -q src || python -m compileall -q .
-          if [ -d tests ]; then
-            python -m pip install pytest
-            python -m pytest -q
-          else
-            echo "No tests/ directory found; Python test execution skipped."
-          fi
+          python -m compileall -q .
+          python scripts/validate_aurora.py
+          python -m pip install pytest
+          python -m pytest -q
 
       - name: Validate Node.js project
         if: hashFiles('package.json') != ''
