@@ -1,6 +1,6 @@
 import logging
 import yaml
-from typing import List
+from typing import Any, List
 
 import requests
 from pydantic import BaseModel
@@ -17,38 +17,60 @@ class MegatonAsset(Asset):
     isVisible: int
 
 
-class StonfiAsset(BaseModel):
-    contract_address: str
-    display_name: str
-    symbol: str
-    kind: str
-    decimals: int
-    community: bool
-    deprecated: bool
-    blacklisted: bool
+def parse_stonfi_assets(payload: Any) -> List[Asset]:
+    """Parse STON.fi assets conservatively; omit entries with missing safety flags."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("asset_list"), list):
+        logging.error("invalid STON.fi asset response: asset_list is missing or is not a list")
+        return []
+
+    assets: List[Asset] = []
+    required_flags = ("community", "blacklisted", "deprecated", "kind")
+    required_values = ("contract_address", "display_name", "symbol")
+
+    for index, item in enumerate(payload["asset_list"]):
+        if not isinstance(item, dict):
+            logging.warning("skipping malformed STON.fi asset at index %s", index)
+            continue
+
+        # Missing safety metadata is not interpreted as a safe/approved asset.
+        if any(item.get(field) is None for field in required_flags):
+            logging.warning("skipping STON.fi asset at index %s: missing safety metadata", index)
+            continue
+        if any(not isinstance(item.get(field), str) or not item[field].strip() for field in required_values):
+            logging.warning("skipping STON.fi asset at index %s: missing identity fields", index)
+            continue
+
+        if item["community"] or item["blacklisted"] or item["deprecated"] or item["kind"] != "Jetton":
+            continue
+
+        assets.append(
+            Asset(
+                name=item["display_name"],
+                address=item["contract_address"],
+                symbol=item["symbol"],
+            )
+        )
+    return assets
 
 
 def __get_stonfi_assets() -> List[Asset]:
     url = "https://api.ston.fi/v1/assets"
-    response = requests.get(url)
+    response = requests.get(url, timeout=20)
     if response.status_code != 200:
-        logging.error("failed to get stonfi assets")
-        return list()
-    data = response.json()
-    stonfi_assets = [StonfiAsset(**item) for item in data["asset_list"]]
-    assets = list()
-    for asset in stonfi_assets:
-        if asset.community or asset.blacklisted or asset.deprecated or asset.kind != "Jetton":
-            continue
-        assets.append(Asset(name=asset.display_name, address=asset.contract_address, symbol=asset.symbol))
-    return assets
+        logging.error("failed to get stonfi assets: HTTP %s", response.status_code)
+        return []
+    try:
+        return parse_stonfi_assets(response.json())
+    except ValueError:
+        logging.exception("failed to decode STON.fi assets response")
+        return []
 
 
 def __get_megaton_assets() -> List[Asset]:
     url = "https://megaton.fi/api/token/infoList"
-    response = requests.get(url)
+    response = requests.get(url, timeout=20)
     if response.status_code != 200:
-        logging.error("failed to get megaton assets")
+        logging.error("failed to get megaton assets: HTTP %s", response.status_code)
         return list()
     data = response.json()
     megaton_assets = [MegatonAsset(**item) for item in data]
@@ -62,9 +84,9 @@ def __get_megaton_assets() -> List[Asset]:
 
 def __get_dedust_assets() -> List[Asset]:
     url = "https://assets.dedust.io/list.json"
-    response = requests.get(url)
+    response = requests.get(url, timeout=20)
     if response.status_code != 200:
-        logging.error("failed to get dedust assets")
+        logging.error("failed to get dedust assets: HTTP %s", response.status_code)
         return list()
     data = response.json()
     assets = list()
@@ -79,17 +101,17 @@ def __get_dedust_assets() -> List[Asset]:
 
 def __get_backed_assets() -> List[Asset]:
     url = "https://api.backed.fi/api/v1/token"
-    response = requests.get(url)
+    response = requests.get(url, timeout=20)
     if response.status_code != 200:
-        logging.error("failed to get dedust assets")
+        logging.error("failed to get Backed assets: HTTP %s", response.status_code)
         return list()
     data = response.json()
     assets = list()
     for item in data['nodes']:
         ton_addr = ""
-        for d in item["deployments"]:
-            if d["network"].lower() == "ton":
-                ton_addr = d["address"].removeprefix("ton:")
+        for deployment in item["deployments"]:
+            if deployment["network"].lower() == "ton":
+                ton_addr = deployment["address"].removeprefix("ton:")
         if ton_addr == "":
             continue
         assets.append(Asset(name=item["name"], address=ton_addr, symbol=item["symbol"]))
@@ -98,9 +120,9 @@ def __get_backed_assets() -> List[Asset]:
 
 
 def update_stonfi_routers():
-    response = requests.get("https://api.ston.fi/v1/routers")
+    response = requests.get("https://api.ston.fi/v1/routers", timeout=20)
     if response.status_code != 200:
-        logging.error("failed to update stonfi routers")
+        logging.error("failed to update stonfi routers: HTTP %s", response.status_code)
         return
     data = response.json()
     routers = list()
