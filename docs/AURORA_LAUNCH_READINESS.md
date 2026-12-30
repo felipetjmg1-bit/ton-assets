@@ -5,7 +5,8 @@ Este checklist separa catálogo, implantação, operação comercial e conformid
 ## A. Identidade e catálogo
 
 - [x] Nome, símbolo e precisão declarados no YAML.
-- [x] Endereço Master registrado no catálogo.
+- [x] Endereço Master registrado no catálogo: `0:e5bac0f8f3e2311a85832c1b0b144b355da314aaa2065ba8521eb6dd8033c3af`.
+- [x] Mesmo endereço e metadados localizados em `jettons/Aurora.yaml` e na entrada correspondente de `jettons.json` na branch principal.
 - [ ] Endereço conferido por duas fontes independentes na TON Mainnet.
 - [ ] Metadados TEP-64 completos, hospedados em local estável e revisados.
 - [ ] Identidade visual e canais oficiais sob controle da empresa.
@@ -46,6 +47,6 @@ Este checklist separa catálogo, implantação, operação comercial e conformid
 
 ## Estado atual
 
-**Não pronto para venda ou lançamento comercial.** O repositório examinado é um fork de catálogo de ativos TON. A presença de um endereço em YAML não comprova que o contrato foi implantado, que o supply está limitado ou que a carteira/tesouraria está sob controle da empresa.
+**Não pronto para venda ou lançamento comercial.** O endereço Master foi identificado no histórico e nos arquivos de catálogo do repositório, mas a existência/atividade e o estado do contrato ainda precisam de confirmação independente na TON Mainnet. A presença de um endereço em YAML/JSON não comprova supply limitado, autoridade de mint ou controle da carteira/tesouraria.
 
 Nenhum item pendente deve ser marcado como concluído sem evidência verificável.

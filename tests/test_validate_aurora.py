@@ -34,6 +34,10 @@ class ValidateAuroraTests(unittest.TestCase):
         data = dict(VALID, address="not-a-ton-address")
         self.assertTrue(any("address" in error for error in validate(self.write_yaml(data))))
 
+    def test_rejects_other_well_formed_master_address(self):
+        data = dict(VALID, address="0:" + "1" * 64)
+        self.assertTrue(any("address" in error for error in validate(self.write_yaml(data))))
+
     def test_rejects_unknown_fields(self):
         data = dict(VALID, max_supply=100000000)
         self.assertTrue(any("Campos não reconhecidos" in error for error in validate(self.write_yaml(data))))
